@@ -418,6 +418,7 @@ public class LynetteActivity extends Activity {
             if (!tmp.renameTo(f)) throw new java.io.IOException("rename failed");
             lastScreensaverKey = key;
             pendingScreensaver = null;
+            useAsScreensaver(dir.getPath(), f.getName());
         } catch (Throwable t) {
             Log.w(TAG, "screensaver write failed (USB storage mounted?): " + t);
             pendingScreensaver = b;
@@ -425,6 +426,23 @@ public class LynetteActivity extends Activity {
     }
 
     private String lastScreensaverKey;
+
+    /** Point the NOOK's screensaver at our folder, the way B&N's Settings → Display → Screensaver does
+     *  (Settings_Screen.screenSaverChange: the folder's full path, then the file shown). */
+    private void useAsScreensaver(String dir, String file) {
+        if (!LynettePrefs.manageScreensaver(this)) return;
+        try {
+            android.content.ContentResolver cr = getContentResolver();
+            if (!dir.equals(android.provider.Settings.System.getString(cr, "screensaver_dir"))
+                    || !file.equals(android.provider.Settings.System.getString(cr, "screensaver_current_file"))) {
+                android.provider.Settings.System.putString(cr, "screensaver_dir", dir);
+                android.provider.Settings.System.putString(cr, "screensaver_current_file", file);
+                Log.i(TAG, "NOOK screensaver set to " + dir);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "screensaver setting: " + t);
+        }
+    }
 
     // --- input ---------------------------------------------------------------------------------------------
     private static boolean in(int[] codes, int code) {

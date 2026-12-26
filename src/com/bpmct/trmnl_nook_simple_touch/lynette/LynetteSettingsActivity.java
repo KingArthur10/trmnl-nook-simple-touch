@@ -33,7 +33,7 @@ public class LynetteSettingsActivity extends Activity {
     static final String IMPORT_FILE = "/media/lynette.txt";
     private final Handler handler = new Handler();
     private EditText server, token;
-    private CheckBox home, keepWifi;
+    private CheckBox home, keepWifi, screensaver;
     private TextView status;
 
     @Override
@@ -68,6 +68,11 @@ public class LynetteSettingsActivity extends Activity {
         home.setTextColor(Color.BLACK);
         home.setChecked(LynettePrefs.isHome(this));
         col.addView(home);
+        screensaver = new CheckBox(this);
+        screensaver.setText("Use the dashboard as the NOOK screensaver (what shows while asleep)");
+        screensaver.setTextColor(Color.BLACK);
+        screensaver.setChecked(LynettePrefs.manageScreensaver(this));
+        col.addView(screensaver);
         keepWifi = new CheckBox(this);
         keepWifi.setText("Keep Wi-Fi on between updates (for debugging; uses much more battery)");
         keepWifi.setTextColor(Color.BLACK);
@@ -131,6 +136,7 @@ public class LynetteSettingsActivity extends Activity {
         }
         LynettePrefs.setCredentials(this, s, t);
         LynettePrefs.setKeepWifiOn(this, keepWifi.isChecked());
+        LynettePrefs.setManageScreensaver(this, screensaver.isChecked());
         boolean wasHome = LynettePrefs.isHome(this);
         LynettePrefs.setHome(this, home.isChecked());
         if (home.isChecked() && !wasHome) {

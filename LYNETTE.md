@@ -9,7 +9,8 @@ the launcher shows both apps ("TRMNL" and "Lynette").
 
 - **Check-ins on a schedule** the server sets (e.g. hourly, none during sleep hours): an `RTC_WAKEUP` alarm
   turns the screen on, Wi-Fi on, fetches one bundle (all screens, their tap zones, the schedule) and only the
-  images whose sha256 changed, shows the home screen, writes it as the NOOK screensaver, turns Wi-Fi off,
+  images whose sha256 changed, shows the home screen, writes it as the NOOK screensaver (and points the
+  NOOK's screensaver setting at it, unless turned off in settings), turns Wi-Fi off,
   re-arms the alarms and sleeps (upstream's `SCREEN_OFF_TIMEOUT` trick, see `AGENTS.md`).
 - **Night screen:** at the start of sleep hours it wakes once more, without Wi-Fi, to show the night screen.
 - **Buttons:** n wakes it and shows the home screen; the page keys step through the cached screens (no Wi-Fi);
@@ -36,8 +37,7 @@ adb push lynette.txt /media/lynette.txt && rm lynette.txt
 adb shell am start -n com.bpmct.trmnl_nook_simple_touch/.lynette.LynetteSettingsActivity --ez import true
 ```
 
-The app reads the file, deletes it, saves, and runs the first check-in. For the screensaver, pick the
-**Lynette** folder in the NOOK's Settings → Display → Screensaver.
+The app reads the file, deletes it, saves, and runs the first check-in.
 
 ## Code
 

@@ -57,6 +57,10 @@ final class LynettePrefs {
     static boolean keepWifiOn(Context c) { return p(c).getBoolean("keep_wifi_on", false); }
     static void setKeepWifiOn(Context c, boolean v) { p(c).edit().putBoolean("keep_wifi_on", v).commit(); }
 
+    /** Make the NOOK screensaver our dashboard (B&N's screensaver_dir setting). On unless turned off. */
+    static boolean manageScreensaver(Context c) { return p(c).getBoolean("manage_screensaver", true); }
+    static void setManageScreensaver(Context c, boolean v) { p(c).edit().putBoolean("manage_screensaver", v).commit(); }
+
     // --- the user's screen timeout, which the sleep trick borrows -----------------------------------
     static int savedScreenTimeout(Context c) {
         return p(c).getInt("screen_timeout", DEFAULT_SCREEN_TIMEOUT_MS);
