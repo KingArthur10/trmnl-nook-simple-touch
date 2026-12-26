@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bpmct.trmnl_nook_simple_touch"
-    android:versionCode="170199"
-    android:versionName="0.17.1" >
+    android:versionCode="170200"
+    android:versionName="0.17.1-lynette.0.1.0" >
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- Lynette mode: screen on for a scheduled check-in, and re-arm alarms after a reboot -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-sdk
         android:minSdkVersion="7"
@@ -62,6 +65,49 @@
             android:screenOrientation="portrait"
             android:label="Showcase"
             android:theme="@style/FullscreenTheme" />
+
+        <!-- Lynette mode: dashboards rendered by a Lynette server (Home Assistant). See LYNETTE.md. -->
+        <activity
+            android:name=".lynette.LynetteActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:screenOrientation="portrait"
+            android:launchMode="singleTask"
+            android:label="Lynette"
+            android:theme="@style/FullscreenTheme" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Off by default; Lynette's settings turn it on so the n button (HOME) comes back here -->
+        <activity-alias
+            android:name=".lynette.LynetteHome"
+            android:targetActivity=".lynette.LynetteActivity"
+            android:enabled="false"
+            android:label="Lynette" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        <!-- exported so device/provision.sh can start it over adb with import=true (reads /media/lynette.txt) -->
+        <activity
+            android:name=".lynette.LynetteSettingsActivity"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:screenOrientation="portrait"
+            android:label="Lynette settings"
+            android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".lynette.LynetteAlarmReceiver" >
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

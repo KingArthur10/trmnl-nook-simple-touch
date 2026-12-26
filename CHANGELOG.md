@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.17.1-lynette.0.1.0] - 2026-12-26 (this fork)
+
+### Added
+- **Lynette mode** (separate launcher entry; TRMNL mode untouched): dashboards from a Lynette server for Home Assistant. Scheduled check-ins by `RTC_WAKEUP` alarm with Wi-Fi off in between, one bundle per check-in plus only changed images (sha256-verified), cached screens on the page keys, server-drawn tap zones, idle return to the home screen and sleep, a night screen at the start of sleep hours, battery/Wi-Fi telemetry headers, an optional home-screen alias, and settings that import a token from `/media/lynette.txt`. See LYNETTE.md.
+
 ## [v0.17.1] - 2026-11-15
 
 ### Fixed
