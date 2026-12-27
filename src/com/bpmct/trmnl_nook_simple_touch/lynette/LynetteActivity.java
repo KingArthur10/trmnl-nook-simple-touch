@@ -455,11 +455,9 @@ public class LynetteActivity extends Activity {
         Log.d(TAG, "key " + keyCode);
         if (in(NEXT_KEYS, keyCode)) { move(1); return true; }
         if (in(PREV_KEYS, keyCode)) { move(-1); return true; }
-        if (keyCode == KeyEvent.KEYCODE_MENU) {
-            startActivity(new Intent(this, LynetteSettingsActivity.class));
-            return true;
-        }
-        if (keyCode == KeyEvent.KEYCODE_BACK) return true;   // nowhere to go back to
+        // Hardware buttons only turn pages. Settings are on the screen (hold a finger 3 s), never on a key: some
+        // firmware mods remap page keys to MENU or BACK, and a page press must never open settings.
+        if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_BACK) return true;
         return super.onKeyDown(keyCode, event);
     }
 
