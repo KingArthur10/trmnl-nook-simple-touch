@@ -13,7 +13,7 @@ the launcher shows both apps ("TRMNL" and "Lynette").
   NOOK's screensaver setting at it, unless turned off in settings), turns Wi-Fi off,
   re-arms the alarms and sleeps (upstream's `SCREEN_OFF_TIMEOUT` trick, see `AGENTS.md`).
 - **Night screen:** at the start of sleep hours it wakes once more, without Wi-Fi, to show the night screen.
-- **Buttons:** n wakes it and shows the home screen; the page keys step through the cached screens (no Wi-Fi);
+- **Buttons:** n wakes it and shows the home screen; the page keys step through the cached screens (no Wi-Fi; the pair on the right, or at the bottom in portrait, goes forward);
   tap zones drawn by the server (e.g. a refresh button) act on touch. After the idle timeout it returns to the
   home screen and sleeps. Hold a finger on the screen for 3 s for settings.
 - **Telemetry** in the bundle request's headers (battery %, mV, mA, temperature, charging, RSSI, wake reason,

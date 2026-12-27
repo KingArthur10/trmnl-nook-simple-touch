@@ -67,10 +67,14 @@ public class LynetteActivity extends Activity {
     private static final long SETTINGS_HOLD_MS = 3000;       // hold a finger anywhere for settings
     private static final int TAP_SLOP_PX = 30;
 
-    // Page keys. The NOOK's keylayout names them LEFT/RIGHT_PREVPAGE and _NEXTPAGE; the framework hands
-    // them to apps as these codes. Logged at debug level so a new firmware's codes are easy to find.
-    private static final int[] NEXT_KEYS = {93, 95, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN};
-    private static final int[] PREV_KEYS = {92, 94, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP};
+    // Page keys, by where they sit on the Nook held upright (n at the bottom): 92 and 94 are the top pair
+    // (left and right edge), 93 and 95 the bottom pair. Which pair goes forward depends on how it hangs
+    // (Plan.topKeysForward). Checked by injecting scancodes 412/407 (top) and 139/158 (bottom). The D-pad
+    // codes (adb, emulators) keep their own direction. Logged at debug level for a new firmware's codes.
+    private static final int[] TOP_KEYS = {92, 94};
+    private static final int[] BOTTOM_KEYS = {93, 95};
+    private static final int[] NEXT_KEYS = {KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN};
+    private static final int[] PREV_KEYS = {KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP};
 
     private final Handler handler = new Handler();
     private ImageView imageView;
@@ -455,6 +459,12 @@ public class LynetteActivity extends Activity {
         Log.d(TAG, "key " + keyCode);
         if (in(NEXT_KEYS, keyCode)) { move(1); return true; }
         if (in(PREV_KEYS, keyCode)) { move(-1); return true; }
+        boolean top = in(TOP_KEYS, keyCode);
+        if (top || in(BOTTOM_KEYS, keyCode)) {
+            boolean topForward = plan == null || plan.topKeysForward();   // no plan yet: the default, n on the left
+            move(top == topForward ? 1 : -1);
+            return true;
+        }
         // Hardware buttons only turn pages. Settings are on the screen (hold a finger 3 s), never on a key: some
         // firmware mods remap page keys to MENU or BACK, and a page press must never open settings.
         if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_BACK) return true;

@@ -172,4 +172,11 @@ final class Plan {
         if ("landscape_n_right".equals(orientation)) return 270;
         return 90;
     }
+
+    /** Whether the two page keys at the top of the Nook (held upright, n at the bottom) turn forward. Forward
+     *  is to the right in landscape and down in portrait, as the Nook hangs: with n on the left the top keys
+     *  are on the right; upside down they're at the bottom. */
+    boolean topKeysForward() {
+        return "landscape_n_left".equals(orientation) || "portrait_flipped".equals(orientation);
+    }
 }
