@@ -54,6 +54,12 @@ final class DeviceInfo {
         h.put("X-App-Version", version);
         if (screen != null) h.put("X-Screen", screen);
         h.put("X-Presses", String.valueOf(LynettePrefs.presses(c)));
+        java.util.List<String> ticks = LynettePrefs.pendingTasks(c);
+        if (!ticks.isEmpty()) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < ticks.size(); i++) b.append(i > 0 ? "," : "").append(ticks.get(i));
+            h.put("X-Tasks-Done", b.toString());
+        }
         return h;
     }
 

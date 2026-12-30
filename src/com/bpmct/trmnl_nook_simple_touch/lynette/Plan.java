@@ -21,6 +21,8 @@ final class Plan {
     static final class Zone {
         int x, y, w, h;
         String action;
+        // task rows: what to draw when tapped, native px. Box x,y,w,h; check x1,y1..x3,y3; strike x1,y1,x2,y2
+        int[] tickBox, tickCheck, tickStrike;
 
         boolean contains(int px, int py) {
             return px >= x && px < x + w && py >= y && py < y + h;
@@ -44,6 +46,8 @@ final class Plan {
     boolean paused;
     int utcOffsetMin;
     String orientation = "landscape_n_left";
+    /** Task ticks the server took at this check-in: the Nook can forget them. */
+    final List<String> tasksAck = new ArrayList<String>();
 
     static Plan parse(String json) throws JSONException {
         JSONObject o = new JSONObject(json);
@@ -62,6 +66,8 @@ final class Plan {
         p.paused = s.optBoolean("paused", false);
         p.utcOffsetMin = s.optInt("utc_offset_min", 0);
         p.orientation = s.optString("orientation", "landscape_n_left");
+        JSONArray ack = o.optJSONArray("tasks_ack");
+        if (ack != null) for (int i = 0; i < ack.length(); i++) p.tasksAck.add(ack.getString(i));
         if (p.screens.isEmpty()) throw new JSONException("bundle has no screens");
         return p;
     }
@@ -84,10 +90,23 @@ final class Plan {
                 zone.w = z.getInt("w");
                 zone.h = z.getInt("h");
                 zone.action = z.getString("action");
+                JSONObject tk = z.optJSONObject("tick");
+                if (tk != null) {
+                    zone.tickBox = ints(tk.getJSONArray("box"), 4);
+                    zone.tickCheck = ints(tk.getJSONArray("check"), 6);
+                    zone.tickStrike = ints(tk.getJSONArray("strike"), 4);
+                }
                 s.zones[i] = zone;
             }
         }
         return s;
+    }
+
+    private static int[] ints(JSONArray a, int n) throws JSONException {
+        if (a.length() != n) throw new JSONException("expected " + n + " numbers");
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) out[i] = a.getInt(i);
+        return out;
     }
 
     private static int hhmm(String v, int dflt) {

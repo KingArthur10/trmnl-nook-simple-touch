@@ -47,6 +47,21 @@ final class LynettePrefs {
         p(c).edit().putInt("failures", failures(c) + 1).commit();
     }
 
+    /** Task rows ticked on this Nook that the server hasn't taken yet ("task:<list>:<uid>"), in tap order. */
+    static java.util.List<String> pendingTasks(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        String v = p(c).getString("pending_tasks", "");
+        String[] parts = v.split("\n");
+        for (int i = 0; i < parts.length; i++) if (parts[i].length() > 0) out.add(parts[i]);
+        return out;
+    }
+
+    static void setPendingTasks(Context c, java.util.List<String> tasks) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < tasks.size(); i++) b.append(i > 0 ? "\n" : "").append(tasks.get(i));
+        p(c).edit().putString("pending_tasks", b.toString()).commit();
+    }
+
     static int presses(Context c) { return p(c).getInt("presses", 0); }
 
     static void addPress(Context c) {

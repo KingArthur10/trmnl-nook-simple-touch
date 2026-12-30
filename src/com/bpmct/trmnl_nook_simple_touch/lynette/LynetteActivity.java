@@ -20,6 +20,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -311,7 +312,10 @@ public class LynetteActivity extends Activity {
             return;
         }
         String stale = staleText();
-        String key = s.sha + "|" + stale;
+        List<Plan.Zone> ticks = tickedZones(s);
+        StringBuilder key0 = new StringBuilder(s.sha + "|" + stale);
+        for (int i = 0; i < ticks.size(); i++) key0.append('|').append(ticks.get(i).action);
+        String key = key0.toString();
         if (!key.equals(shownSha)) {
             Bitmap base = BitmapFactory.decodeFile(cacheFile(s.sha).getPath());
             if (base == null) {
@@ -319,6 +323,11 @@ public class LynetteActivity extends Activity {
                 return;
             }
             Bitmap b = stale == null ? base : withStrip(base, stale);
+            if (!ticks.isEmpty()) {
+                Bitmap t = withTicks(b, ticks);
+                if (b != base) b.recycle();
+                b = t;
+            }
             imageView.setImageBitmap(b);
             if (shownBitmap != null && shownBitmap != b && !shownBitmap.isRecycled()) shownBitmap.recycle();
             if (b != base) base.recycle();
@@ -373,6 +382,54 @@ public class LynetteActivity extends Activity {
         strip.recycle();
         if (turned != strip) turned.recycle();
         return out;
+    }
+
+    /** This screen's task rows that were ticked here and not yet taken by the server. */
+    private List<Plan.Zone> tickedZones(Plan.Screen s) {
+        List<Plan.Zone> out = new java.util.ArrayList<Plan.Zone>();
+        List<String> pending = LynettePrefs.pendingTasks(this);
+        if (pending.isEmpty()) return out;
+        for (int i = 0; i < s.zones.length; i++) {
+            Plan.Zone z = s.zones[i];
+            if (z.tickBox != null && pending.contains(z.action)) out.add(z);
+        }
+        return out;
+    }
+
+    /** The server's picture with ticked rows drawn over it: the box filled black with a white check, the title
+     *  struck through. Native coordinates from the bundle, so no rotation here. No Wi-Fi: the tick goes to the
+     *  server with the next check-in. */
+    private Bitmap withTicks(Bitmap src, List<Plan.Zone> zones) {
+        Bitmap out = src.copy(Bitmap.Config.RGB_565, true);
+        Canvas cv = new Canvas(out);
+        Paint box = new Paint(Paint.ANTI_ALIAS_FLAG);
+        box.setColor(Color.BLACK);
+        Paint check = new Paint(Paint.ANTI_ALIAS_FLAG);
+        check.setColor(Color.WHITE);
+        check.setStrokeWidth(4);
+        check.setStrokeCap(Paint.Cap.ROUND);
+        Paint strike = new Paint();
+        strike.setColor(Color.BLACK);
+        strike.setStrokeWidth(2);
+        for (int i = 0; i < zones.size(); i++) {
+            Plan.Zone z = zones.get(i);
+            int[] b = z.tickBox, k = z.tickCheck, s = z.tickStrike;
+            cv.drawRoundRect(new RectF(b[0], b[1], b[0] + b[2], b[1] + b[3]), 4, 4, box);
+            cv.drawLine(k[0], k[1], k[2], k[3], check);
+            cv.drawLine(k[2], k[3], k[4], k[5], check);
+            cv.drawLine(s[0], s[1], s[2], s[3], strike);
+        }
+        return out;
+    }
+
+    /** A tap on a task row ticks it, or unticks it if it was ticked here and hasn't gone to the server yet. */
+    private void toggleTask(String action) {
+        List<String> pending = LynettePrefs.pendingTasks(this);
+        boolean ticked = !pending.remove(action);
+        if (ticked) pending.add(action);
+        LynettePrefs.setPendingTasks(this, pending);
+        Log.i(TAG, "task " + (ticked ? "ticked" : "unticked") + "; " + pending.size() + " for the next check-in");
+        show();
     }
 
     private void setBanner(String text) {
@@ -523,6 +580,8 @@ public class LynetteActivity extends Activity {
             move(1);
         } else if ("prev".equals(action)) {
             move(-1);
+        } else if (action.startsWith("task:")) {
+            toggleTask(action);
         } else if (action.startsWith("screen:") && plan != null) {
             String id = action.substring(7);
             List<Plan.Screen> cycle = plan.cycle(System.currentTimeMillis());
@@ -655,6 +714,12 @@ public class LynetteActivity extends Activity {
         }
         LynettePrefs.saveBundle(this, json, took);
         fetching = false;
+        if (!plan.tasksAck.isEmpty()) {
+            List<String> pending = LynettePrefs.pendingTasks(this);
+            pending.removeAll(plan.tasksAck);
+            LynettePrefs.setPendingTasks(this, pending);
+            Log.i(TAG, "server took " + plan.tasksAck.size() + " task tick(s); " + pending.size() + " still waiting");
+        }
         Log.i(TAG, "check-in ok (" + fetchReason + "), " + plan.screens.size() + " screens, " + took + " ms");
         // A manual refresh keeps you on the screen you were looking at.
         pos = 0;
